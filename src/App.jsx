@@ -44,7 +44,7 @@ const entries = [
     objectName: 'Chessboard', fallbackNames: ['ChessBoard', 'chessboard', 'Chess', 'chess'], label: 'Chess',
     content: <>
       <p className="chess-description">My dad taught me how to play chess when I was 10, and I’ve been playing ever since. Add me on Chess.com!</p>
-      <a href="https://link.chess.com/friend/hFnie1" target="_blank" rel="noreferrer">Add me on Chess.com</a>
+      <a href="https://www.chess.com/member/judethedude1223" target="_blank" rel="noreferrer">Add me on Chess.com</a>
     </>,
   },
   { objectName: 'Monitor', label: 'Projects' },
