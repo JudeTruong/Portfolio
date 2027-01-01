@@ -308,8 +308,8 @@ const styles = `
   }
 
   .portfolio-room {
-    background: radial-gradient(ellipse at 60% 75%, #f7eedb 0%, transparent 65%),
-      linear-gradient(155deg, #cbd8c8 0%, #e5e4cf 48%, #f2dfc6 100%);
+    background: radial-gradient(ellipse at 60% 75%, #eaf6ff 0%, transparent 65%),
+      linear-gradient(155deg, #80b9e9 0%, #b8d9f3 48%, #e3f0fa 100%);
     border: 7px solid #fff; border-radius: 0 0 28px 28px; box-sizing: border-box;
   }
   .room-identity {
@@ -343,21 +343,18 @@ const styles = `
   }
   .room-controls span { background: transparent; color: #486057; font-size: 11px; }
   .room-clouds::before, .room-clouds::after {
-    width: 100%; animation: none; inset: auto; background: #fff5e3;
+    width: 100%; animation: none; inset: auto; background: #ffffff;
     clip-path: polygon(0 80%,12% 80%,12% 60%,23% 60%,23% 35%,35% 35%,35% 50%,48% 50%,48% 15%,60% 15%,60% 0,72% 0,72% 35%,84% 35%,84% 65%,100% 65%,100% 100%,0 100%);
   }
   .room-clouds::before { width: 110px; height: 45px; right: 4%; top: 14%; opacity: .75; }
   .room-clouds::after { width: 90px; height: 38px; left: 2%; bottom: 9%; opacity: .7; }
   .room-horizon {
     position: absolute; right: 0; bottom: 0; width: 29%; height: 16%;
-    background: #8da99c63; pointer-events: none;
+    background: #84b1cf70; pointer-events: none;
     clip-path: polygon(0 100%,0 88%,12% 88%,12% 74%,23% 74%,23% 62%,38% 62%,38% 44%,49% 44%,49% 54%,60% 54%,60% 28%,69% 28%,69% 14%,77% 14%,77% 40%,88% 40%,88% 29%,100% 29%,100% 100%);
   }
   .portfolio-room[data-night='true'] .room-identity h1,
   .portfolio-room[data-night='true'] .retro-menu .retro-button { color: #f7f0e3; }
-  @media (min-width: 1000px) {
-    .portfolio-room[data-focused='false'] .retro-stage { left: 260px; }
-  }
   @media (max-width: 760px) {
     .room-identity { top: 20px; left: 20px; }
     .room-identity h1 { font-size: 39px; }
@@ -419,11 +416,11 @@ function RoomGround({ bounds }) {
     surface.height = 512
     const ctx = surface.getContext('2d')
     // A broad soft footprint and a tighter contact shadow anchor the floor slab.
-    ctx.fillStyle = '#3e4c39'
+    ctx.fillStyle = '#263d50'
     ctx.filter = 'blur(30px)'
     ctx.fillRect(95, 95, 322, 322)
     ctx.filter = 'blur(10px)'
-    ctx.fillStyle = '#24392e'
+    ctx.fillStyle = '#132b40'
     ctx.fillRect(120, 120, 272, 272)
     const map = new CanvasTexture(surface)
     map.colorSpace = SRGBColorSpace
@@ -439,7 +436,7 @@ function RoomGround({ bounds }) {
       raycast={ignoreRaycast}
     >
       <planeGeometry args={[size.x * 1.7, size.z * 1.7]} />
-      <meshBasicMaterial map={texture} transparent opacity={0.32} depthWrite={false} toneMapped={false} />
+      <meshBasicMaterial map={texture} transparent opacity={0.52} depthWrite={false} toneMapped={false} />
     </mesh>
   )
 }
