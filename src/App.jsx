@@ -10,6 +10,7 @@ const PIXEL_RATIO = 0.75
 // shelf frames face forward (+Z), and tabletop objects benefit from elevation.
 const objectViews = {
   resume: { direction: [-0.5, 1, 0.2], fill: 0.55 },
+  email: { direction: [-0.5, 1, 0.2], fill: 0.55 },
   linkedin: { direction: [-1, 0.12, 0.08], fill: 0.48 },
   Monitor: { direction: [-1, 0.22, 0.18], fill: 0.56 },
   Chessboard: { direction: [-0.25, 0.35, 1], fill: 0.52 },
@@ -38,8 +39,9 @@ function GitHubProfileLink() {
 }
 
 const entries = [
-  { objectName: 'resume', label: 'Resume', content: <p>Here’s my resume! Click the paper again to open the PDF.</p> },
-  { objectName: 'linkedin', label: 'LinkedIn', content: <p>Check out my LinkedIn! Click the badge again to open my profile.</p> },
+  { objectName: 'resume', label: 'Résumé', content: <p><a href={import.meta.env.BASE_URL + 'JudeTruongResume.pdf'} target="_blank" rel="noreferrer">Open my résumé</a></p> },
+  { objectName: 'linkedin', label: 'LinkedIn', content: <p><a href="https://www.linkedin.com/in/jude-truong-4a7b182a1/" target="_blank" rel="noreferrer">Connect with me on LinkedIn</a></p> },
+  { objectName: 'email', label: 'Email', content: <p><a href="mailto:judenttruong@gmail.com">judenttruong@gmail.com</a></p> },
   {
     objectName: 'Chessboard', fallbackNames: ['ChessBoard', 'chessboard', 'Chess', 'chess'], label: 'Chess',
     content: <>
@@ -100,12 +102,12 @@ const categories = [
   { label: 'Extracurriculars', objects: ['VSA.001', 'AWS', 'Poker'] },
   { label: 'Education', objects: ['Cap'] },
   { label: 'Interests', objects: ['Book', 'Poster', 'BoomBox', 'Chessboard'] },
-  { label: 'LinkedIn', objects: ['linkedin'] },
+  { label: 'Contact me', objects: ['linkedin', 'resume', 'email'] },
 ]
 
 
 const styles = `
-  @import url('https://fonts.googleapis.com/css2?family=Bitcount+Prop+Single:wght@700&family=IBM+Plex+Mono:wght@400;600&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Instrument+Serif&family=Bitcount+Prop+Single:wght@700&family=IBM+Plex+Mono:wght@400;600&display=swap');
 
   .portfolio-room {
     --ink: #eff4ff;
@@ -304,7 +306,91 @@ const styles = `
   @media (prefers-reduced-motion: reduce) {
     .room-clouds::before, .room-clouds::after, .retro-panel { animation: none; }
   }
+
+  .portfolio-room {
+    background: radial-gradient(ellipse at 60% 75%, #eee6ff 0%, transparent 65%),
+      linear-gradient(155deg, #b9bdf8 0%, #c9c2fb 48%, #dfd2fc 100%);
+    border: 7px solid #fff; border-radius: 0 0 28px 28px; box-sizing: border-box;
+  }
+  .room-identity {
+    position: absolute; z-index: 10; top: 10%; left: 4.5%;
+    text-align: left; pointer-events: none;
+  }
+  .room-identity h1 {
+    margin: 0; font: 400 clamp(36px, 4.5vw, 64px)/1 'Instrument Serif', Georgia, serif;
+    color: #24203c; letter-spacing: -1.6px;
+  }
+  .room-identity::after {
+    content: ''; display: block; width: 48px; height: 2px; background: #9c8bdf; margin-top: 30px;
+  }
+  .retro-menu { top: 29%; left: 4.5%; gap: 4px; width: 230px; }
+  .retro-menu .retro-button {
+    display: flex; align-items: center; gap: 16px; width: 100%; min-height: 44px;
+    padding: 10px 14px; text-align: left; color: #29233f; background: transparent;
+    border: 1px solid transparent; box-shadow: none; border-radius: 7px;
+    text-transform: none; font: 500 15px/1.3 'DM Sans', sans-serif;
+  }
+  .retro-menu .retro-button:hover, .retro-menu .retro-button[aria-pressed='true'] {
+    background: #aa98ee80; color: #201635; border-color: #ffffff35;
+  }
+  .menu-icon { width: 22px; height: 22px; flex-shrink: 0; }
+  .menu-chevron { margin-left: auto; opacity: 0; font-size: 22px; }
+  .retro-menu .retro-button:hover .menu-chevron,
+  .retro-menu .retro-button[aria-pressed='true'] .menu-chevron { opacity: 1; }
+  .room-controls .retro-button {
+    background: #ffffff65; color: #382f56; border: 1px solid #ffffff80;
+    box-shadow: none; border-radius: 5px; font: 500 12px 'DM Sans', sans-serif; text-transform: none;
+  }
+  .room-controls span { background: transparent; color: #49405e; font-size: 11px; }
+  .room-clouds::before, .room-clouds::after {
+    width: 100%; animation: none; inset: auto; background: #f8e1f9;
+    clip-path: polygon(0 80%,12% 80%,12% 60%,23% 60%,23% 35%,35% 35%,35% 50%,48% 50%,48% 15%,60% 15%,60% 0,72% 0,72% 35%,84% 35%,84% 65%,100% 65%,100% 100%,0 100%);
+  }
+  .room-clouds::before { width: 110px; height: 45px; right: 4%; top: 14%; opacity: .75; }
+  .room-clouds::after { width: 90px; height: 38px; left: 2%; bottom: 9%; opacity: .7; }
+  .room-horizon {
+    position: absolute; right: 0; bottom: 0; width: 29%; height: 16%;
+    background: #a28ce563; pointer-events: none;
+    clip-path: polygon(0 100%,0 88%,12% 88%,12% 74%,23% 74%,23% 62%,38% 62%,38% 44%,49% 44%,49% 54%,60% 54%,60% 28%,69% 28%,69% 14%,77% 14%,77% 40%,88% 40%,88% 29%,100% 29%,100% 100%);
+  }
+  .portfolio-room[data-night='true'] .room-identity h1,
+  .portfolio-room[data-night='true'] .retro-menu .retro-button { color: #eee7ff; }
+  @media (min-width: 1000px) {
+    .portfolio-room[data-focused='false'] .retro-stage { left: 260px; }
+  }
+  @media (max-width: 760px) {
+    .room-identity { top: 20px; left: 20px; }
+    .room-identity h1 { font-size: 39px; }
+    .room-identity::after { display: none; }
+    .retro-menu { top: 78px; left: 12px; right: 12px; width: auto; gap: 4px; }
+    .retro-menu .retro-button { width: auto; min-height: 42px; gap: 8px; padding: 8px 10px; font-size: 13px; }
+    .menu-icon { width: 18px; height: 18px; }
+    .menu-chevron { display: none; }
+    .retro-stage { top: 142px; }
+    .room-controls { top: auto; bottom: 12px; }
+  }
+  @media (max-width: 950px) and (max-height: 500px) and (orientation: landscape) {
+    .room-identity { top: 14px; left: 20px; }
+    .room-identity h1 { font-size: 28px; }
+    .room-identity::after { display: none; }
+    .retro-menu { top: 54px; left: 12px; width: auto; }
+    .retro-menu .retro-button { width: auto; }
+    .retro-stage { top: 105px; }
+  }
 `
+
+
+function MenuIcon({ label }) {
+  const paths = {
+    Projects: 'M3 7V5h6l2 2h10v13H3Z',
+    Experience: 'M3 4h18v13H3ZM8 21h8M12 17v4',
+    Extracurriculars: 'M12 3 3 7v7c0 4 9 7 9 7s9-3 9-7V7ZM8 12l3 3 5-6',
+    Education: 'm2 8 10-5 10 5-10 5ZM6 10v7c4 3 8 3 12 0v-7M22 8v8',
+    Interests: 'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z',
+    'Contact me': 'M3 5h18v14H3ZM3 5l9 7 9-7',
+  }
+  return <svg className="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[label]} /></svg>
+}
 
 function ignoreRaycast() {}
 
@@ -671,6 +757,11 @@ function Room({ onSelect, onTargets, activeEntry, reducedMotion, resetKey, night
   const { targets, targetsByObject } = useMemo(() => {
     scene.updateMatrixWorld(true)
     const targets = entries.flatMap((entry) => {
+      if (entry.objectName === 'email') {
+        const center = new Vector3(12.8, 6.94, 13.65)
+        const size = new Vector3(2.9, 0.22, 1.65)
+        return [{ entry, object: null, points: [], bounds: new Box3().setFromCenterAndSize(center, size) }]
+      }
       if (entry.objectName === 'resume' || entry.objectName === 'linkedin') {
         const resume = entry.objectName === 'resume'
         const center = new Vector3(...(resume ? [14.5, 6.84, -1.25] : [16.8, 8.15, 13.7]))
@@ -1118,6 +1209,8 @@ export default function App() {
       <ViewportUI>
       <style>{styles}</style>
       <div className="room-clouds" aria-hidden="true" />
+      <div className="room-horizon" aria-hidden="true" />
+      <header className="room-identity"><h1>Jude Truong</h1></header>
 
       {availableNames.length === 0 && (
         <div className="room-loading" role="status" aria-live="polite">
@@ -1192,7 +1285,9 @@ export default function App() {
               aria-pressed={activeCategory === category}
               onClick={() => selectEntry(first ?? fallback)}
             >
-              {category.label}
+              <MenuIcon label={category.label} />
+              <span>{category.label}</span>
+              <span className="menu-chevron" aria-hidden="true">›</span>
             </button>
           )
         })}
