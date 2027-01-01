@@ -20,7 +20,7 @@ const objectViews = {
   AWS: { direction: [0.08, 0.12, 1], fill: 0.56 },
   'VSA.001': { direction: [0.08, 0.12, 1], fill: 0.56 },
   Cap: { direction: [-1, 0.65, 0.3], fill: 0.48 },
-  YorkRegion: { direction: [-1, 0, 0.03], fill: 0.58, offsetX: 0.10 },
+  YorkRegion: { direction: [-1, 0, 0.03], fill: 0.58 },
   SMB: { direction: [-1, 0.04, 0.08], fill: 0.56 },
   'Port.001': { direction: [-1, 0.04, 0.08], fill: 0.58 },
   BoomBox: { direction: [-1, 0.18, 0.12], fill: 0.54 },
@@ -894,47 +894,70 @@ function Room({ onSelect, onTargets, activeEntry, reducedMotion, resetKey, night
       zoom: camera.zoom,
     }
 
-    const target = roomBounds.getCenter(new Vector3())
-    const size = roomBounds.getSize(new Vector3())
-    const direction = new Vector3(-40, 32, 48).normalize()
-    const right = new Vector3().crossVectors(camera.up, direction).normalize()
-    const up = new Vector3().crossVectors(direction, right).normalize()
-    const width = Math.abs(right.x) * size.x + Math.abs(right.y) * size.y + Math.abs(right.z) * size.z
-    const height = Math.abs(up.x) * size.x + Math.abs(up.y) * size.y + Math.abs(up.z) * size.z
-    const home = {
-      target,
-      position: target.clone().addScaledVector(direction, Math.max(size.length() * 2, 80)),
-      zoom: Math.min(viewportSize.width / (width * 1.2), viewportSize.height / (height * 1.2)),
+    const canvasRect = canvas.getBoundingClientRect()
+    const spanX = camera.right - camera.left
+    const spanY = camera.top - camera.bottom
+    const padding = 24
+    const area = {
+      left: padding,
+      right: canvasRect.width - padding,
+      top: padding,
+      bottom: canvasRect.height - padding,
     }
+
+    // Measure the actual overlays so each view fits between the menu and panel.
+    const root = canvas.closest('.portfolio-room')
+    const menu = root.querySelector('.retro-menu')?.getBoundingClientRect()
+    const panel = root.querySelector('.retro-panel')?.getBoundingClientRect()
+    const identity = root.querySelector('.room-identity')?.getBoundingClientRect()
+    const footer = root.querySelector('.room-controls')?.getBoundingClientRect()
+    const desktop = canvasRect.width > 760
+    const overlaps = (rect) => rect && rect.right > canvasRect.left && rect.left < canvasRect.right &&
+      rect.bottom > canvasRect.top && rect.top < canvasRect.bottom
+
+    if (desktop) {
+      if (overlaps(menu)) area.left = Math.max(area.left, menu.right - canvasRect.left + padding)
+      if (overlaps(panel)) area.right = Math.min(area.right, panel.left - canvasRect.left - padding)
+    } else {
+      if (overlaps(menu)) area.top = Math.max(area.top, menu.bottom - canvasRect.top + padding)
+      if (overlaps(identity)) area.top = Math.max(area.top, identity.bottom - canvasRect.top + padding)
+      if (overlaps(panel)) area.bottom = Math.min(area.bottom, panel.top - canvasRect.top - padding)
+    }
+    if (overlaps(footer) && footer.top - canvasRect.top > canvasRect.height / 2) {
+      area.bottom = Math.min(area.bottom, footer.top - canvasRect.top - padding)
+    }
+
+    const availableWidth = Math.max(100, area.right - area.left)
+    const availableHeight = Math.max(100, area.bottom - area.top)
+    const centerX = (area.left + area.right) / 2
+    const centerY = (area.top + area.bottom) / 2
+
+    function frameBounds(bounds, directionValues, fill) {
+      const target = bounds.getCenter(new Vector3())
+      const size = bounds.getSize(new Vector3())
+      const direction = new Vector3(...directionValues).normalize()
+      const right = new Vector3().crossVectors(camera.up, direction).normalize()
+      const up = new Vector3().crossVectors(direction, right).normalize()
+      const width = Math.abs(right.x) * size.x + Math.abs(right.y) * size.y + Math.abs(right.z) * size.z
+      const height = Math.abs(up.x) * size.x + Math.abs(up.y) * size.y + Math.abs(up.z) * size.z
+      const zoom = Math.max(0.1, Math.min(250,
+        spanX * availableWidth / canvasRect.width * fill / Math.max(width, 0.001),
+        spanY * availableHeight / canvasRect.height * fill / Math.max(height, 0.001),
+      ))
+
+      target.addScaledVector(right, (0.5 - centerX / canvasRect.width) * spanX / zoom)
+      target.addScaledVector(up, (centerY / canvasRect.height - 0.5) * spanY / zoom)
+      const distance = Math.max(roomBounds.getSize(new Vector3()).length() * 2, 80)
+      return { target, position: target.clone().addScaledVector(direction, distance), zoom }
+    }
+
+    const home = frameBounds(roomBounds, [-40, 32, 48], 0.88)
     controls.minZoom = Math.min(8, home.zoom * 0.5)
     let end = home
 
     if (destination) {
-      const target = destination.bounds.getCenter(new Vector3())
       const preset = objectViews[destination.entry.objectName]
-      const direction = new Vector3(...preset.direction).normalize()
-      const right = new Vector3().crossVectors(camera.up, direction).normalize()
-      const up = new Vector3().crossVectors(direction, right).normalize()
-      const size = destination.bounds.getSize(new Vector3())
-      // Fit the projected bounds at the preset angle, not the previous orbit angle.
-      const width = Math.abs(right.x) * size.x + Math.abs(right.y) * size.y + Math.abs(right.z) * size.z
-      const height = Math.abs(up.x) * size.x + Math.abs(up.y) * size.y + Math.abs(up.z) * size.z
-      const spanX = camera.right - camera.left
-      const spanY = camera.top - camera.bottom
-      const desktop = canvas.clientWidth > 760
-      const zoom = Math.max(0.1, Math.min(250,
-        spanX * (desktop ? 0.42 : 0.7) / Math.max(width, 0.001),
-        spanY * (desktop ? preset.fill : 0.78) / Math.max(height, 0.001),
-      ))
-      // Desktop overlays its panel; mobile reserves a separate canvas area.
-      if (desktop) target.addScaledVector(right, spanX * (preset.offsetX ?? 0.16) / zoom)
-
-      const distance = Math.max(home.position.distanceTo(home.target), size.length() * 2, 1)
-      end = {
-        target,
-        position: target.clone().addScaledVector(direction, distance),
-        zoom,
-      }
+      end = frameBounds(destination.bounds, preset.direction, Math.min(0.85, preset.fill + 0.2))
     }
 
     flight.current = { start, end, elapsed: 0, returning: !destination }
