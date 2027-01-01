@@ -377,6 +377,24 @@ const styles = `
     .retro-menu .retro-button { width: auto; }
     .retro-stage { top: 105px; }
   }
+
+  .retro-menu .retro-button {
+    min-height: 46px; padding: 12px 16px;
+    border: 0; border-radius: 0; background: #b4a1ef; color: #2d2248;
+    box-shadow: inset 0 3px 0 #e7ddff, inset 0 -3px 0 #8871ca;
+    clip-path: polygon(8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px),0 8px,4px 8px,4px 4px,8px 4px);
+  }
+  .retro-menu { gap: 10px; }
+  .retro-menu .retro-button:hover, .retro-menu .retro-button[aria-pressed='true'] {
+    background: #8b70d3; color: #fff;
+    box-shadow: inset 0 3px 0 #c7b5fb, inset 0 -3px 0 #684da9;
+  }
+  .retro-menu .retro-button:focus-visible {
+    outline: none;
+    background: #8060cb; color: #fff;
+    box-shadow: inset 0 0 0 4px #fff0ae;
+  }
+  .portfolio-room[data-night='true'] .retro-menu .retro-button { background: #594779; }
 `
 
 
@@ -390,6 +408,40 @@ function MenuIcon({ label }) {
     'Contact me': 'M3 5h18v14H3ZM3 5l9 7 9-7',
   }
   return <svg className="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[label]} /></svg>
+}
+
+function RoomGround({ bounds }) {
+  const size = bounds.getSize(new Vector3())
+  const center = bounds.getCenter(new Vector3())
+  const texture = useMemo(() => {
+    const surface = document.createElement('canvas')
+    surface.width = 512
+    surface.height = 512
+    const ctx = surface.getContext('2d')
+    // A broad soft footprint and a tighter contact shadow anchor the floor slab.
+    ctx.fillStyle = '#45305d'
+    ctx.filter = 'blur(30px)'
+    ctx.fillRect(95, 95, 322, 322)
+    ctx.filter = 'blur(10px)'
+    ctx.fillStyle = '#30213f'
+    ctx.fillRect(120, 120, 272, 272)
+    const map = new CanvasTexture(surface)
+    map.colorSpace = SRGBColorSpace
+    return map
+  }, [])
+
+  useEffect(() => () => texture.dispose(), [texture])
+
+  return (
+    <mesh
+      position={[center.x, bounds.min.y - 0.08, center.z]}
+      rotation={[-Math.PI / 2, 0, 0]}
+      raycast={ignoreRaycast}
+    >
+      <planeGeometry args={[size.x * 1.7, size.z * 1.7]} />
+      <meshBasicMaterial map={texture} transparent opacity={0.32} depthWrite={false} toneMapped={false} />
+    </mesh>
+  )
 }
 
 function ignoreRaycast() {}
@@ -979,6 +1031,7 @@ function Room({ onSelect, onTargets, activeEntry, reducedMotion, resetKey, night
 
   return (
     <>
+      <RoomGround bounds={roomBounds} />
       <primitive
         ref={roomObject}
         object={scene}
